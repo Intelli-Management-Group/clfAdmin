@@ -16,6 +16,7 @@ const apiClient = async (endpoint, options = {}) => {
 
   // Only set Content-Type to application/json if not sending FormData
   let headers = { ...options.headers };
+  headers['Accept'] = 'application/json';
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = headers['Content-Type'] || 'application/json';
   }
