@@ -10,6 +10,16 @@ export const resolveMediaUrl = (path) => {
   return new URL(path, `${backendOrigin}/`).href;
 };
 
+export const SESSION_EXPIRED_EVENT = 'auth:expired';
+export const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please sign in again.';
+
+// Forget the stored login and tell AuthContext, which sends the user to /login.
+export const expireSession = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+};
+
 // API client with common configuration
 const apiClient = async (endpoint, options = {}) => {
   const url = `${API_BASE_URL}${endpoint}`;
@@ -34,6 +44,13 @@ const apiClient = async (endpoint, options = {}) => {
 
   try {
     const response = await fetch(url, config);
+
+    // The login endpoint also answers 401, but for a wrong username or password.
+    if (response.status === 401 && endpoint !== '/admin/login') {
+      expireSession();
+      throw new Error(SESSION_EXPIRED_MESSAGE);
+    }
+
     const data = await response.json();
 
     if (!response.ok) {

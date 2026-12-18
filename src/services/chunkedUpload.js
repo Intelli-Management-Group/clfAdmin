@@ -1,5 +1,5 @@
 import Flow from '@flowjs/flow.js';
-import { API_BASE_URL } from './api';
+import { API_BASE_URL, SESSION_EXPIRED_MESSAGE, expireSession } from './api';
 
 const CHUNK_SIZE = 1.5 * 1024 * 1024; // 1.5MB
 
@@ -32,7 +32,14 @@ export const uploadInChunks = (file) =>
         }
     });
 
-    flow.on('fileError', (_file, message) => {
+    flow.on('fileError', (_file, message, chunk) => {
+        // Flow.js sends its own requests, so apiClient never sees this 401.
+        if (chunk?.xhr?.status === 401) {
+            expireSession();
+            reject(new Error(SESSION_EXPIRED_MESSAGE));
+            return;
+        }
+
         let error = 'Image upload failed';
         try {
             error = JSON.parse(message).message || error;
