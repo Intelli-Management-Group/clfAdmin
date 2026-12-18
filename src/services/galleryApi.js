@@ -2,6 +2,8 @@
 // About API functions
 import apiClient from './api';
 
+import { prepareGalleryPayload } from './chunkedUpload';
+
 //Photos
 
 export const getGalleryList = async () => {
@@ -14,12 +16,12 @@ export const getGalleryList = async () => {
 
 export const createGallery = async (data, id) => {
   try {
-    // If data is FormData, don't set Content-Type (browser will set it)
-    const isFormData = typeof FormData !== 'undefined' && data instanceof FormData;
+    // Image files are uploaded in chunks first, so the gallery itself is sent as small JSON.
+    const body = data instanceof FormData ? JSON.stringify(await prepareGalleryPayload(data)) : data;
     return await apiClient(`/gallery`, {
       method: 'POST',
-      body: data,
-      headers: isFormData ? {} : { 'Content-Type': 'application/json' },
+      body,
+      headers: { 'Content-Type': 'application/json' },
     });
   } catch (error) {
     return { success: false, error: error.message || 'Failed to create gallery item' };
@@ -28,11 +30,11 @@ export const createGallery = async (data, id) => {
 
 export const updateGallery = async (id, data) => {
   try {
-    const isFormData = typeof FormData !== 'undefined' && data instanceof FormData;
+    const body = data instanceof FormData ? JSON.stringify(await prepareGalleryPayload(data)) : data;
     return await apiClient(`/gallery/${id}`, {
       method: 'PUT',
-      body: data,
-      headers: isFormData ? {} : { 'Content-Type': 'application/json' },
+      body,
+      headers: { 'Content-Type': 'application/json' },
     });
   } catch (error) {
     return { success: false, error: error.message || 'Failed to update gallery item' };

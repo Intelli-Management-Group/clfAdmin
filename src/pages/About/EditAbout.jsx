@@ -192,8 +192,8 @@ const EditAbout = () => {
         toast.success(res.data?.message || 'Item saved successfully!');
         setTimeout(() => navigate('/about'), 1500);
       } else {
-        setError(res.data?.error || 'Failed to save item. Please try again.');
-        toast.error(res.data?.error || 'Failed to save item. Please try again.');
+        setError(res.error || 'Failed to save item. Please try again.');
+        toast.error(res.error || 'Failed to save item. Please try again.');
         setLoading(false);
       }
     } catch (err) {

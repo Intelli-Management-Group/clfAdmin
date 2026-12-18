@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { loginAdmin, logoutAdmin } from '../services/authService';
+import { SESSION_EXPIRED_EVENT } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -18,12 +19,24 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     // Check if user is already logged in
     const storedUser = localStorage.getItem('user');
-    // const token = localStorage.getItem('token');
-    
-    if (storedUser) {
+    const token = localStorage.getItem('token');
+
+    // Every protected request needs the token, so a stored user alone is not a login.
+    if (storedUser && token) {
       setUser(JSON.parse(storedUser));
+    } else {
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
     }
     setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    // ProtectedRoute redirects to /login once there is no user.
+    const handleSessionExpired = () => setUser(null);
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
   }, []);
 
   const login = async (email, password) => {
